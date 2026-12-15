@@ -289,7 +289,7 @@ footer {
   placeholder="Where do you want to go?"
 >
 
-<select id="routeMode" style="display:none;""
+<select id="routeMode" style="display:none;">
  
   <option value="fastest">Fastest Route</option>
   <option value="avoidHighways">Avoid Highways</option>
@@ -321,44 +321,7 @@ footer {
 </button>
 
 
-</div>
-
 <div id="mapContainer">
-
-  <div id="map"></div>
-
-
- <button id="optionsToggle" onclick="toggleOptionsMenu()">
-  Options ▾
-</button>
-
-<div id="optionsMenu">
-
-  <div class="menu-title">Route</div>
-
-  <button class="route-option" onclick="setRouteMode('fastest', this)">
-    Fastest Route
-  </button>
-
-  <button class="route-option" onclick="setRouteMode('avoidHighways', this)">
-    Avoid Highways
-  </button>
-
-  <button class="route-option" onclick="setRouteMode('backwayz', this)">
-    BackWayz Route
-  </button>
-
-  <div class="menu-divider"></div>
-
-  <button onclick="toggleDirections()">
-    Show / Hide Directions
-  </button>
-
-</div>
-
-  <div id="directions"></div>
-
-</div>
 
   <div id="map"></div>
 
@@ -368,6 +331,36 @@ footer {
       Start navigation to see your next turn.
     </div>
   </div>
+
+  <button id="optionsToggle" onclick="toggleOptionsMenu()">
+    Options ▾
+  </button>
+
+  <div id="optionsMenu">
+
+    <div class="menu-title">Route</div>
+
+    <button class="route-option" onclick="setRouteMode('fastest', this)">
+      Fastest Route
+    </button>
+
+    <button class="route-option" onclick="setRouteMode('avoidHighways', this)">
+      Avoid Highways
+    </button>
+
+    <button class="route-option" onclick="setRouteMode('backwayz', this)">
+      BackWayz Route
+    </button>
+
+    <div class="menu-divider"></div>
+
+    <button onclick="toggleDirections()">
+      Show / Hide Directions
+    </button>
+
+  </div>
+
+  <div id="directions"></div>
 
 </div>
 
@@ -813,21 +806,7 @@ currentRouteIndex = 0;
 
       map.setView([lat, lon], 17);
 
-      const steps = document.querySelectorAll('.direction-step');
-
-      steps.forEach((step, index) => {
-        step.style.fontWeight =
-          index === currentNavigationStep ? 'bold' : 'normal';
-
-       step.style.background =
-  index === currentNavigationStep ? '#FF007F' : 'transparent';
-
-step.style.color =
-  index === currentNavigationStep ? '#FFFFFF' : '#FFFFFF';
-
-        step.style.padding =
-          index === currentNavigationStep ? '8px' : '0';
-      });
+      
 
       // Ignore very inaccurate GPS readings
 if (position.coords.accuracy > 60) {
