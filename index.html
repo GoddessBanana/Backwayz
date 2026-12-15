@@ -398,6 +398,11 @@ let currentNavigationStep = 0;
 let routeCoordinates = [];
 let currentRouteIndex = 0;
 
+  let navigationVoice = null;
+let spokenStepIndex = -1;
+let spokeApproach = false;
+let spokeTurnNow = false;
+
 async function geocodeAddress(address) {
   const response = await fetch(
     `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`
@@ -774,7 +779,65 @@ function formatNavigationDistance(meters) {
 
   return `${miles.toFixed(1)} mi`;
 }
+function chooseNavigationVoice() {
+  const voices = window.speechSynthesis.getVoices();
 
+  if (!voices.length) return;
+
+  const maleHints = [
+    'male',
+    'daniel',
+    'lee',
+    'oliver',
+    'aaron',
+    'gordon'
+  ];
+
+  navigationVoice = voices.find(voice =>
+    voice.lang.toLowerCase().startsWith('en-au') &&
+    maleHints.some(hint =>
+      voice.name.toLowerCase().includes(hint)
+    )
+  );
+
+  if (!navigationVoice) {
+    navigationVoice = voices.find(voice =>
+      voice.lang.toLowerCase().startsWith('en-au')
+    );
+  }
+
+  if (!navigationVoice) {
+    navigationVoice = voices.find(voice =>
+      voice.lang.toLowerCase().startsWith('en')
+    );
+  }
+}
+
+chooseNavigationVoice();
+
+window.speechSynthesis.onvoiceschanged = () => {
+  chooseNavigationVoice();
+};
+
+function speakDirection(text) {
+  if (!text) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = 'en-AU';
+  speech.rate = 0.95;
+  speech.pitch = 0.9;
+  speech.volume = 1;
+
+  if (navigationVoice) {
+    speech.voice = navigationVoice;
+  }
+
+  window.speechSynthesis.speak(speech);
+}
+  
 function startNavigation() {
   if (!navigationSteps.length) {
     alert("Build a route first.");
@@ -788,6 +851,9 @@ function startNavigation() {
 
   currentNavigationStep = 0;
 currentRouteIndex = 0;
+  spokenStepIndex = -1;
+spokeApproach = false;
+spokeTurnNow = false;
 
   if (navigationWatchId !== null) {
     navigator.geolocation.clearWatch(navigationWatchId);
@@ -881,6 +947,32 @@ if (currentStep) {
       currentRouteIndex,
       nextStep.routeIndex
     );
+const upcomingStepIndex = currentNavigationStep + 1;
+
+if (spokenStepIndex !== upcomingStepIndex) {
+  spokenStepIndex = upcomingStepIndex;
+  spokeApproach = false;
+  spokeTurnNow = false;
+}
+
+if (metersToTurn <= 305 && metersToTurn > 76 && !spokeApproach) {
+  const feet = Math.round((metersToTurn * 3.28084) / 50) * 50;
+
+  speakDirection(
+    `In ${feet} feet, ${nextStep.instruction}`
+  );
+
+  spokeApproach = true;
+}
+
+if (metersToTurn <= 76 && !spokeTurnNow) {
+  speakDirection(nextStep.instruction);
+  spokeTurnNow = true;
+}
+let navigationVoice = null;
+let spokenStepIndex = -1;
+let spokeApproach = false;
+let spokeTurnNow = false;
 
     instructionToShow = nextStep.instruction;
 
