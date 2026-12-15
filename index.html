@@ -756,6 +756,32 @@ document.getElementById('start').addEventListener('keydown', function(event) {
   }
 });
 
+function distanceAlongRoute(startIndex, endIndex) {
+  let distance = 0;
+
+  if (endIndex <= startIndex) return 0;
+
+  for (let i = startIndex; i < endIndex; i++) {
+    distance += map.distance(
+      routeCoordinates[i],
+      routeCoordinates[i + 1]
+    );
+  }
+
+  return distance;
+}
+
+function formatNavigationDistance(meters) {
+  const feet = meters * 3.28084;
+  const miles = meters / 1609.344;
+
+  if (feet < 1000) {
+    return `${Math.max(50, Math.round(feet / 50) * 50)} ft`;
+  }
+
+  return `${miles.toFixed(1)} mi`;
+}
+
 function startNavigation() {
   if (!navigationSteps.length) {
     alert("Build a route first.");
@@ -768,6 +794,7 @@ function startNavigation() {
   }
 
   currentNavigationStep = 0;
+currentRouteIndex = 0;
 
   if (navigationWatchId !== null) {
     navigator.geolocation.clearWatch(navigationWatchId);
@@ -807,33 +834,94 @@ if (position.coords.accuracy > 60) {
   return;
 }
 
-// Find the point on the route closest to the user's real GPS position
-let nearestRouteIndex = 0;
+// Find the user's position along the route.
+// Only search near our previous route position so GPS
+// doesn't accidentally jump to a later nearby road.
+let nearestRouteIndex = currentRouteIndex;
 let nearestDistance = Infinity;
 
-routeCoordinates.forEach((point, index) => {
-  const distance = map.distance([lat, lon], point);
+const searchStart = Math.max(0, currentRouteIndex - 20);
+const searchEnd = Math.min(
+  routeCoordinates.length - 1,
+  currentRouteIndex + 250
+);
+
+for (let index = searchStart; index <= searchEnd; index++) {
+  const distance = map.distance(
+    [lat, lon],
+    routeCoordinates[index]
+  );
 
   if (distance < nearestDistance) {
     nearestDistance = distance;
     nearestRouteIndex = index;
   }
+}
+
+// Only update navigation progress when reasonably close to the route
+if (nearestDistance < 80) {
+  currentRouteIndex = Math.max(
+    currentRouteIndex,
+    nearestRouteIndex
+  );
+
+  // Advance only when we've actually reached the next maneuver
+  while (
+    currentNavigationStep < navigationSteps.length - 1 &&
+    currentRouteIndex >= navigationSteps[currentNavigationStep + 1].routeIndex
+  ) {
+    currentNavigationStep++;
+  }
+}
+
+// Update highlighted maneuver
+const steps = document.querySelectorAll('.direction-step');
+
+steps.forEach((step, index) => {
+  const active = index === currentNavigationStep;
+
+  step.style.fontWeight = active ? 'bold' : 'normal';
+  step.style.background = active ? '#FF007F' : 'transparent';
+  step.style.color = '#FFFFFF';
+  step.style.padding = active ? '8px' : '0';
 });
 
-// Don't advance directions if the user is too far away from the route
-if (nearestDistance < 80) {
+// Update the compact navigation card
+const currentTurnBox = document.getElementById('currentTurn');
+const currentTurnText = document.getElementById('currentTurnText');
 
-  let newStep = currentNavigationStep;
+const currentStep = navigationSteps[currentNavigationStep];
+const nextStep = navigationSteps[currentNavigationStep + 1];
 
-  for (let i = currentNavigationStep; i < navigationSteps.length; i++) {
-    if (nearestRouteIndex >= navigationSteps[i].routeIndex) {
-      newStep = i;
-    } else {
-      break;
-    }
+if (currentStep) {
+  let distanceText = '';
+
+  if (nextStep) {
+    const metersToTurn = distanceAlongRoute(
+      currentRouteIndex,
+      nextStep.routeIndex
+    );
+
+    distanceText = `
+      <div style="
+        color:#5865F2;
+        font-size:20px;
+        font-weight:900;
+        margin-top:5px;
+      ">
+        ${formatNavigationDistance(metersToTurn)}
+      </div>
+    `;
   }
 
-  currentNavigationStep = newStep;
+  currentTurnText.innerHTML = `
+    <div style="font-weight:800;">
+      ${currentStep.instruction}
+    </div>
+    ${distanceText}
+  `;
+
+  currentTurnBox.style.display = 'block';
 }
     },
 
