@@ -873,6 +873,7 @@ const currentStep = navigationSteps[currentNavigationStep];
 const nextStep = navigationSteps[currentNavigationStep + 1];
 
 if (currentStep) {
+  let instructionToShow = currentStep.instruction;
   let distanceText = '';
 
   if (nextStep) {
@@ -880,6 +881,8 @@ if (currentStep) {
       currentRouteIndex,
       nextStep.routeIndex
     );
+
+    instructionToShow = nextStep.instruction;
 
     distanceText = `
       <div style="
@@ -894,9 +897,14 @@ if (currentStep) {
   }
 
   currentTurnText.innerHTML = `
-    <div style="font-weight:800;">
-      ${currentStep.instruction}
+    <div style="
+      color:#FF007F;
+      font-size:15px;
+      font-weight:900;
+    ">
+      ${instructionToShow}
     </div>
+
     ${distanceText}
   `;
 
