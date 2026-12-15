@@ -294,6 +294,7 @@ footer {
   <option value="fastest">Fastest Route</option>
   <option value="avoidHighways">Avoid Highways</option>
   <option value="backwayz">BackWayz Route</option>
+  <option value="bike">Bike / E-Scooter</option>
 </select>
 
 <button onclick="buildRoute()" style="
@@ -351,7 +352,11 @@ footer {
     <button class="route-option" onclick="setRouteMode('backwayz', this)">
       BackWayz Route
     </button>
+    <button class="route-option" onclick="setRouteMode('bike', this)">
+  Bike / E-Scooter
+    </button>
 
+    
     <div class="menu-divider"></div>
 
     <button onclick="toggleDirections()">
@@ -483,7 +488,23 @@ if (routeMode === 'backwayz') {
     exclude_highways: true
   };
 }
+let costingType = "auto";
+let finalCostingOptions = {
+  auto: costingOptions
+};
 
+if (routeMode === "bike") {
+  costingType = "bicycle";
+
+  finalCostingOptions = {
+    bicycle: {
+      bicycle_type: "hybrid",
+      use_roads: 0.25,
+      use_hills: 0.4,
+      avoid_bad_surfaces: 0.8
+    }
+  };
+}
 const valhallaRequest = {
   locations: [
     {
@@ -495,10 +516,8 @@ const valhallaRequest = {
       lon: destination.lon
     }
   ],
-  costing: "auto",
-  costing_options: {
-    auto: costingOptions
-  },
+  costing: costingType,
+costing_options: finalCostingOptions,
   units: "miles",
 directions_options: {
   units: "miles"
@@ -529,7 +548,8 @@ const minutes = Math.round(route.summary.time / 60);
 const modeNames = {
   fastest: "Fastest Route",
   avoidHighways: "Avoid Highways",
-  backwayz: "BackWayz Route"
+  backwayz: "BackWayz Route",
+  bike: "Bike / E-Scooter"
 };
 
 let comparisonText = "";
