@@ -451,10 +451,6 @@ let currentNavigationStep = 0;
 let routeCoordinates = [];
 let currentRouteIndex = 0;
 
-  let navigationVoice = null;
-let spokenStepIndex = -1;
-let spokeApproach = false;
-let spokeTurnNow = false;
 
 async function geocodeAddress(address) {
   const response = await fetch(
@@ -847,71 +843,6 @@ function formatNavigationDistance(meters) {
 
   return `${miles.toFixed(1)} mi`;
 }
-  function chooseNavigationVoice() {
-  const voices = window.speechSynthesis.getVoices();
-  
-console.log(
-  voices.map(voice => `${voice.name} — ${voice.lang}`)
-);
- 
-  if (!voices.length) return;
-
-  const maleHints = [
-    'daniel',
-    'david',
-    'alex',
-    'aaron',
-    'arthur',
-    'fred',
-    'gordon',
-    'lee',
-    'oliver',
-    'thomas',
-    'james',
-    'ryan',
-    'mark',
-    'male'
-  ];
-
-  // 1. Best case: Australian + male-sounding voice
-  navigationVoice = voices.find(voice =>
-    voice.lang.toLowerCase().startsWith('en-au') &&
-    maleHints.some(name =>
-      voice.name.toLowerCase().includes(name)
-    )
-  );
-
-  // 2. Male English voice from anywhere
-  if (!navigationVoice) {
-    navigationVoice = voices.find(voice =>
-      voice.lang.toLowerCase().startsWith('en') &&
-      maleHints.some(name =>
-        voice.name.toLowerCase().includes(name)
-      )
-    );
-  }
-
-  // 3. Any Australian voice
-  if (!navigationVoice) {
-    navigationVoice = voices.find(voice =>
-      voice.lang.toLowerCase().startsWith('en-au')
-    );
-  }
-
-  // 4. Any English voice
-  if (!navigationVoice) {
-    navigationVoice = voices.find(voice =>
-      voice.lang.toLowerCase().startsWith('en')
-    );
-  }
-}
-
-chooseNavigationVoice();
-
-window.speechSynthesis.onvoiceschanged = () => {
-  chooseNavigationVoice();
-};
-
 function speakDirection(text) {
   if (!text) return;
 
@@ -942,13 +873,9 @@ function startNavigation() {
     return;
   }
 
-  currentNavigationStep = 0;
+currentNavigationStep = 0;
 currentRouteIndex = 0;
-  spokenStepIndex = -1;
-spokeApproach = false;
-spokeTurnNow = false;
-  speakDirection("BackWayz navigation started.");
-
+ 
   if (navigationWatchId !== null) {
     navigator.geolocation.clearWatch(navigationWatchId);
   }
@@ -1035,28 +962,6 @@ if (currentStep) {
       currentRouteIndex,
       nextStep.routeIndex
     );
-const upcomingStepIndex = currentNavigationStep + 1;
-
-if (spokenStepIndex !== upcomingStepIndex) {
-  spokenStepIndex = upcomingStepIndex;
-  spokeApproach = false;
-  spokeTurnNow = false;
-}
-
-if (metersToTurn <= 305 && metersToTurn > 76 && !spokeApproach) {
-  const feet = Math.round((metersToTurn * 3.28084) / 50) * 50;
-
-  speakDirection(
-    `In ${feet} feet, ${nextStep.instruction}`
-  );
-
-  spokeApproach = true;
-}
-
-if (metersToTurn <= 76 && !spokeTurnNow) {
-  speakDirection(nextStep.instruction);
-  spokeTurnNow = true;
-}
 
     instructionToShow = nextStep.instruction;
 
