@@ -799,9 +799,21 @@ function formatNavigationDistance(meters) {
   }
 
   return `${miles.toFixed(1)} mi`;
-}function chooseNavigationVoice() {
+}
+  function chooseNavigationVoice() {
   const voices = window.speechSynthesis.getVoices();
+  
+console.log(
+  voices.map(voice => `${voice.name} — ${voice.lang}`)
+);
 
+alert(
+  voices
+    .filter(voice => voice.lang.toLowerCase().startsWith('en'))
+    .map(voice => `${voice.name} — ${voice.lang}`)
+    .join('\n')
+);
+ 
   if (!voices.length) return;
 
   const maleHints = [
