@@ -875,6 +875,7 @@ currentRouteIndex = 0;
   spokenStepIndex = -1;
 spokeApproach = false;
 spokeTurnNow = false;
+  speakDirection("BackWayz navigation started.");
 
   if (navigationWatchId !== null) {
     navigator.geolocation.clearWatch(navigationWatchId);
@@ -893,12 +894,6 @@ spokeTurnNow = false;
 
       map.setView([lat, lon], 17);
 
-      
-
-      // Ignore very inaccurate GPS readings
-if (position.coords.accuracy > 60) {
-  return;
-}
 
 // Find the user's position along the route.
 // Only search near our previous route position so GPS
@@ -925,7 +920,7 @@ for (let index = searchStart; index <= searchEnd; index++) {
 }
 
 // Only update navigation progress when reasonably close to the route
-if (nearestDistance < 80) {
+if (position.coords.accuracy <= 100 && nearestDistance < 100) {
   currentRouteIndex = Math.max(
     currentRouteIndex,
     nearestRouteIndex
@@ -990,10 +985,6 @@ if (metersToTurn <= 76 && !spokeTurnNow) {
   speakDirection(nextStep.instruction);
   spokeTurnNow = true;
 }
-let navigationVoice = null;
-let spokenStepIndex = -1;
-let spokeApproach = false;
-let spokeTurnNow = false;
 
     instructionToShow = nextStep.instruction;
 
