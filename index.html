@@ -823,13 +823,6 @@ function formatNavigationDistance(meters) {
 console.log(
   voices.map(voice => `${voice.name} — ${voice.lang}`)
 );
-
-alert(
-  voices
-    .filter(voice => voice.lang.toLowerCase().startsWith('en'))
-    .map(voice => `${voice.name} — ${voice.lang}`)
-    .join('\n')
-);
  
   if (!voices.length) return;
 
