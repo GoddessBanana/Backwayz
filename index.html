@@ -799,34 +799,54 @@ function formatNavigationDistance(meters) {
   }
 
   return `${miles.toFixed(1)} mi`;
-}
-function chooseNavigationVoice() {
+}function chooseNavigationVoice() {
   const voices = window.speechSynthesis.getVoices();
 
   if (!voices.length) return;
 
   const maleHints = [
-    'male',
     'daniel',
+    'david',
+    'alex',
+    'aaron',
+    'arthur',
+    'fred',
+    'gordon',
     'lee',
     'oliver',
-    'aaron',
-    'gordon'
+    'thomas',
+    'james',
+    'ryan',
+    'mark',
+    'male'
   ];
 
+  // 1. Best case: Australian + male-sounding voice
   navigationVoice = voices.find(voice =>
     voice.lang.toLowerCase().startsWith('en-au') &&
-    maleHints.some(hint =>
-      voice.name.toLowerCase().includes(hint)
+    maleHints.some(name =>
+      voice.name.toLowerCase().includes(name)
     )
   );
 
+  // 2. Male English voice from anywhere
+  if (!navigationVoice) {
+    navigationVoice = voices.find(voice =>
+      voice.lang.toLowerCase().startsWith('en') &&
+      maleHints.some(name =>
+        voice.name.toLowerCase().includes(name)
+      )
+    );
+  }
+
+  // 3. Any Australian voice
   if (!navigationVoice) {
     navigationVoice = voices.find(voice =>
       voice.lang.toLowerCase().startsWith('en-au')
     );
   }
 
+  // 4. Any English voice
   if (!navigationVoice) {
     navigationVoice = voices.find(voice =>
       voice.lang.toLowerCase().startsWith('en')
@@ -848,8 +868,8 @@ function speakDirection(text) {
   const speech = new SpeechSynthesisUtterance(text);
 
   speech.lang = 'en-AU';
-  speech.rate = 0.95;
-  speech.pitch = 0.9;
+  speech.rate = 0.85;
+  speech.pitch = 0.75;
   speech.volume = 1;
 
   if (navigationVoice) {
