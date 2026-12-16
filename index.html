@@ -178,6 +178,25 @@ button:active {
 
   box-shadow: 0 4px 16px rgba(0,0,0,.4);
 }
+#findMeButton {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 1200;
+
+  padding: 8px 12px;
+
+  background: var(--pink);
+  color: white;
+
+  border: 0;
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  box-shadow: 0 3px 12px rgba(0,0,0,.4);
+}
 
 #optionsToggle {
   position: absolute;
@@ -324,7 +343,9 @@ footer {
 
 
 <div id="mapContainer">
-
+<button id="findMeButton" onclick="findMe()">
+  Where tf am I?
+</button>
   <div id="map"></div>
 
   <div id="currentTurn">
@@ -369,10 +390,6 @@ footer {
   <div id="directions"></div>
 
 </div>
-
-<footer>
-  <button onclick="findMe()">Find My Location</button>
-</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
