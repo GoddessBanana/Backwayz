@@ -202,22 +202,22 @@ button:active {
 }
 #findMeButton {
   position: absolute;
-  left: 10px;
-  top: 65px;
+  right: 10px;
+  top: 52px;
   z-index: 1200;
 
-  padding: 8px 12px;
+  padding: 6px 9px;
 
   background: var(--pink);
   color: white;
 
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
 
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
 
-  box-shadow: 0 3px 12px rgba(0,0,0,.4);
+  box-shadow: 0 3px 10px rgba(0,0,0,.35);
 }
 
 #optionsToggle {
@@ -318,6 +318,10 @@ footer {
     ⚙
   </button>
 
+  <button id="findMeButton" onclick="findMe()">
+    Where tf am I?
+  </button>
+
   <h1>BackWayz</h1>
   <p>The road less traveled.</p>
 </header>
@@ -369,9 +373,7 @@ footer {
 
 
 <div id="mapContainer">
-<button id="findMeButton" onclick="findMe()">
-  Where tf am I?
-</button>
+
   <div id="map"></div>
 
   <div id="currentTurn">
