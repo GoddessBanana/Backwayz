@@ -1,4 +1,4 @@
-const CACHE_NAME = "backwayz-v2";
+const CACHE_NAME = "backwayz-v3";
 
 const APP_FILES = [
   "./",
