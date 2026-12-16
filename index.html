@@ -24,9 +24,31 @@ body {
 }
 
 header {
+  position: relative;
   background: var(--charcoal);
   text-align: center;
   padding: 6px;
+}
+  #settingsButton {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+
+  width: 42px;
+  height: 42px;
+
+  padding: 0;
+
+  background: transparent;
+  color: var(--white);
+
+  border: none;
+  border-radius: 50%;
+
+  font-size: 27px;
+  line-height: 42px;
+
+  box-shadow: none;
 }
 
 header h1 {
@@ -292,6 +314,10 @@ footer {
 <body>
 
 <header>
+  <button id="settingsButton" onclick="toggleSettings()">
+    ⚙
+  </button>
+
   <h1>BackWayz</h1>
   <p>The road less traveled.</p>
 </header>
@@ -889,9 +915,9 @@ function speakDirection(text) {
 
   const speech = new SpeechSynthesisUtterance(text);
 
-  speech.lang = 'en-AU';
+ speech.lang = navigationVoice ? navigationVoice.lang : 'en-US';
   speech.rate = 0.85;
-  speech.pitch = 0.05;
+  speech.pitch = 1;
   speech.volume = 1;
 
   if (navigationVoice) {
