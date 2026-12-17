@@ -757,17 +757,13 @@ if (selectedDestination) {
 
 } else if (!/\d/.test(destinationInput)) {
 
-  const category =
-    getPlaceCategory(destinationInput);
-
+  const category = getPlaceCategory(destinationInput);
   let nearbyPlaces;
 
   if (category) {
-    nearbyPlaces =
-      await searchNearbyCategory(category, start);
+    nearbyPlaces = await searchNearbyCategory(category, start);
   } else {
-    nearbyPlaces =
-      await searchNearbyPlaces(destinationInput, start);
+    nearbyPlaces = await searchNearbyPlaces(destinationInput, start);
   }
 
   if (nearbyPlaces.length) {
@@ -780,8 +776,7 @@ if (selectedDestination) {
   );
 
 } else {
-  destination =
-    await geocodeAddress(destinationInput);
+  destination = await geocodeAddress(destinationInput);
 }
 
 let costingOptions = {
@@ -790,17 +785,6 @@ let costingOptions = {
   use_living_streets: 0.1,
   use_tracks: 0
 };
-
-if (routeMode === 'avoidHighways') {
-  costingOptions = {
-    use_highways: 0,
-    use_tolls: 0.2,
-    use_living_streets: 0.2,
-    use_tracks: 0,
-    exclude_highways: true
-  };
-}
-
 if (routeMode === 'backwayz') {
   costingOptions = {
     use_highways: 0,
