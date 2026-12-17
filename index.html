@@ -129,7 +129,40 @@ button:active {
   color: var(--pink);
   font-size: 14px;
 }
+#placeResults {
+  display: none;
+  margin-top: 6px;
+  background: var(--charcoal);
+  border: 2px solid var(--blurple);
+  border-radius: 9px;
+  overflow: hidden;
+}
 
+.place-result {
+  padding: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.place-result:last-child {
+  border-bottom: none;
+}
+
+.place-result:active {
+  background: var(--pink);
+}
+
+.place-result-name {
+  font-weight: 800;
+  color: var(--white);
+}
+
+.place-result-address {
+  margin-top: 2px;
+  font-size: 11px;
+  opacity: 0.75;
+}
 #currentTurn,
 #directions,
 #routeMenu {
@@ -340,7 +373,7 @@ footer {
   type="text"
   placeholder="Where do you want to go?"
 >
-
+<div id="placeResults"></div>
 <select id="routeMode" style="display:none;">
  
   <option value="fastest">Fastest Route</option>
@@ -842,24 +875,6 @@ function formatNavigationDistance(meters) {
   }
 
   return `${miles.toFixed(1)} mi`;
-}
-function speakDirection(text) {
-  if (!text) return;
-
-  window.speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(text);
-
- speech.lang = navigationVoice ? navigationVoice.lang : 'en-US';
-  speech.rate = 0.85;
-  speech.pitch = 1;
-  speech.volume = 1;
-
-  if (navigationVoice) {
-    speech.voice = navigationVoice;
-  }
-
-  window.speechSynthesis.speak(speech);
 }
   
 function startNavigation() {
