@@ -738,13 +738,34 @@ let destination;
 
 if (selectedDestination) {
   destination = selectedDestination;
-} else if (!/\d/.test(destinationInput)) {
-  const nearbyPlaces =
-    await searchNearbyPlaces(destinationInput, start);
 
-if (nearbyPlaces.length) {
-  showPlaceResults(nearbyPlaces);
-  return;
+} else if (!/\d/.test(destinationInput)) {
+
+  const category =
+    getPlaceCategory(destinationInput);
+
+  let nearbyPlaces;
+
+  if (category) {
+    nearbyPlaces =
+      await searchNearbyCategory(category, start);
+  } else {
+    nearbyPlaces =
+      await searchNearbyPlaces(destinationInput, start);
+  }
+
+  if (nearbyPlaces.length) {
+    showPlaceResults(nearbyPlaces);
+    return;
+  }
+
+  throw new Error(
+    `No nearby places found for "${destinationInput}".`
+  );
+
+} else {
+  destination =
+    await geocodeAddress(destinationInput);
 }
 
 throw new Error(
