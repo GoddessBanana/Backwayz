@@ -538,7 +538,9 @@ const response = await fetch(
         )
       };
     })
-    .sort((a, b) => a.distance - b.distance);
+     })
+  .filter(place => place.distance <= 50000)
+  .sort((a, b) => a.distance - b.distance);
 }
 
 function showPlaceResults(results) {
@@ -632,16 +634,14 @@ if (selectedDestination) {
   const nearbyPlaces =
     await searchNearbyPlaces(destinationInput, start);
 
-  if (nearbyPlaces.length) {
-    showPlaceResults(nearbyPlaces);
-    return;
-  }
+if (nearbyPlaces.length) {
+  showPlaceResults(nearbyPlaces);
+  return;
+}
 
-  destination =
-    await geocodeAddress(destinationInput);
-} else {
-  destination =
-    await geocodeAddress(destinationInput);
+throw new Error(
+  `No nearby places found for "${destinationInput}".`
+);
 }
 
     let costingOptions = {
