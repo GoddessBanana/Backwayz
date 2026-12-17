@@ -941,7 +941,14 @@ document.getElementById('startNavigation').style.display = 'block';
     alert(error.message || "Could not build the route.");
   }
 }
+document
+  .getElementById('destination')
+  .addEventListener('input', function() {
+    selectedDestination = null;
 
+    document.getElementById('placeResults').style.display =
+      'none';
+  });
 document.getElementById('destination').addEventListener('keydown', function(event) {
   if (event.key === 'Enter') {
     event.preventDefault();
