@@ -601,19 +601,19 @@ function getPlaceCategory(query) {
     'gas station': ['fuel'],
     fuel: ['fuel'],
 
-    coffee: ['cafe'],
-    cafe: ['cafe'],
+coffee: ['cafe', 'coffee'],
+cafe: ['cafe', 'coffee'],
 
-    restaurant: ['restaurant', 'fast_food'],
-    food: ['restaurant', 'fast_food'],
-    'fast food': ['fast_food'],
+restaurant: ['restaurant', 'fast_food'],
+food: ['restaurant', 'fast_food'],
+'fast food': ['fast_food'],
 
-    bathroom: ['toilets'],
-    bathrooms: ['toilets'],
-    restroom: ['toilets'],
-    restrooms: ['toilets'],
-    toilet: ['toilets'],
-    toilets: ['toilets'],
+bathroom: ['toilets', 'toilets_yes'],
+bathrooms: ['toilets', 'toilets_yes'],
+restroom: ['toilets', 'toilets_yes'],
+restrooms: ['toilets', 'toilets_yes'],
+toilet: ['toilets', 'toilets_yes'],
+toilets: ['toilets', 'toilets_yes'],
 
     pharmacy: ['pharmacy'],
     parking: ['parking'],
@@ -625,13 +625,29 @@ function getPlaceCategory(query) {
 }
 
 async function searchNearbyCategory(categoryValues, origin) {
-  const radius = 25000;
+  const radius = 16000;
 
-  const filters = categoryValues
-    .map(value =>
-      `nwr["amenity"="${value}"](around:${radius},${origin.lat},${origin.lon});`
-    )
-    .join('');
+const filters = categoryValues
+  .map(value => {
+
+    if (value === 'coffee') {
+      return `
+        nwr["shop"="coffee"](around:${radius},${origin.lat},${origin.lon});
+        nwr["cuisine"="coffee_shop"](around:${radius},${origin.lat},${origin.lon});
+      `;
+    }
+
+    if (value === 'toilets_yes') {
+      return `
+        nwr["toilets"="yes"](around:${radius},${origin.lat},${origin.lon});
+      `;
+    }
+
+    return `
+      nwr["amenity"="${value}"](around:${radius},${origin.lat},${origin.lon});
+    `;
+  })
+  .join('');
 
   const query = `
     [out:json][timeout:20];
