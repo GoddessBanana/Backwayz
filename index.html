@@ -339,6 +339,142 @@ button:active {
 
 
 
+
+/* ===== Settings drawer ===== */
+#settingsBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1998;
+  background: rgba(0,0,0,.58);
+}
+
+#settingsPanel {
+  position: fixed;
+  top: 0;
+  right: -390px;
+  z-index: 1999;
+  width: min(360px, 92vw);
+  height: 100vh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 18px 16px 30px;
+  background: var(--charcoal);
+  color: var(--white);
+  border-left: 2px solid var(--blurple);
+  box-shadow: -8px 0 24px rgba(0,0,0,.45);
+  transition: right .22s ease;
+}
+
+#settingsPanel.open { right: 0; }
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.settings-header h2 {
+  margin: 0;
+  color: var(--blurple);
+  font-size: 24px;
+}
+
+.settings-close {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 38px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-section {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+}
+
+.settings-section h3 {
+  margin: 0 0 10px;
+  color: var(--pink);
+  font-size: 15px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.setting-row.stack {
+  display: block;
+}
+
+.setting-row label {
+  font-weight: 700;
+}
+
+.settings-section select,
+.settings-section input[type="range"] {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+}
+
+.settings-section select {
+  padding: 9px;
+  border-radius: 8px;
+  border: 2px solid var(--blurple);
+  background: var(--white);
+  color: var(--charcoal);
+}
+
+.setting-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 9px 0;
+  font-size: 13px;
+}
+
+.setting-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pink);
+}
+
+.settings-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: .72;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.settings-actions button {
+  flex: 1;
+  padding: 9px;
+}
+
+.settings-disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
 footer {
   text-align: center;
   padding: 15px;
@@ -360,6 +496,75 @@ footer {
   <h1>BackWayz</h1>
   <p>The road less traveled.</p>
 </header>
+
+<div id="settingsBackdrop" onclick="closeSettings()"></div>
+
+<aside id="settingsPanel" aria-hidden="true">
+  <div class="settings-header">
+    <h2>Settings</h2>
+    <button class="settings-close" onclick="closeSettings()" aria-label="Close settings">×</button>
+  </div>
+
+  <div class="settings-section">
+    <h3>🔊 Navigation Voice</h3>
+
+    <label class="setting-check">
+      <input id="settingVoiceEnabled" type="checkbox">
+      Speak turn-by-turn directions
+    </label>
+
+    <div class="setting-row stack">
+      <label for="settingVoice">Voice</label>
+      <select id="settingVoice"></select>
+    </div>
+
+    <div class="setting-row stack">
+      <label for="settingVoiceRate">Speaking speed: <span id="voiceRateValue">1.0×</span></label>
+      <input id="settingVoiceRate" type="range" min="0.7" max="1.3" step="0.1" value="1">
+    </div>
+
+    <div class="settings-actions">
+      <button type="button" onclick="testNavigationVoice()">Test Voice</button>
+    </div>
+
+    <p class="settings-note">The available voices come from the phone or computer you are using.</p>
+  </div>
+
+  <div class="settings-section">
+    <h3>📏 Units</h3>
+    <div class="setting-row stack">
+      <label for="settingUnits">Distance units</label>
+      <select id="settingUnits">
+        <option value="miles">Miles / feet</option>
+        <option value="kilometers">Kilometers / meters</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h3>🗺️ Map Icons</h3>
+    <label class="setting-check"><input id="iconGas" type="checkbox"> ⛽ Gas stations</label>
+    <label class="setting-check"><input id="iconCoffee" type="checkbox"> ☕ Coffee</label>
+    <label class="setting-check"><input id="iconFood" type="checkbox"> 🍔 Restaurants / food</label>
+    <label class="setting-check"><input id="iconBathrooms" type="checkbox"> 🚻 Bathrooms</label>
+    <label class="setting-check"><input id="iconPharmacy" type="checkbox"> 💊 Pharmacies</label>
+    <label class="setting-check"><input id="iconParking" type="checkbox"> 🅿️ Parking</label>
+    <p class="settings-note">These choices are saved now. We can connect them to live POI markers on the map next without redesigning Settings.</p>
+  </div>
+
+  <div class="settings-section">
+    <h3>📥 Offline Maps</h3>
+    <button type="button" class="settings-disabled" disabled style="width:100%;margin-bottom:8px;">Download Area — coming soon</button>
+    <button type="button" class="settings-disabled" disabled style="width:100%;">My Downloaded Maps — coming soon</button>
+    <p class="settings-note">We’ll use an offline-friendly map source rather than bulk-downloading the public OSM tile server.</p>
+  </div>
+
+  <div class="settings-section">
+    <h3>↩ Reset</h3>
+    <button type="button" onclick="resetBackWayzSettings()" style="width:100%;">Reset Settings</button>
+  </div>
+</aside>
+
 
 <div class="search-box">
 <input
@@ -484,6 +689,214 @@ let currentNavigationStep = 0;
 let routeCoordinates = [];
 let currentRouteIndex = 0;
 let selectedDestination = null;
+
+
+const SETTINGS_KEY = 'backwayz-settings-v1';
+
+const DEFAULT_SETTINGS = {
+  voiceEnabled: false,
+  voiceName: '',
+  voiceRate: 1,
+  units: 'miles',
+  mapIcons: {
+    gas: true,
+    coffee: true,
+    food: true,
+    bathrooms: true,
+    pharmacy: false,
+    parking: false
+  }
+};
+
+let appSettings = loadBackWayzSettings();
+let availableVoices = [];
+let lastSpokenNavigationStep = -1;
+
+function loadBackWayzSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+
+    return {
+      ...DEFAULT_SETTINGS,
+      ...saved,
+      mapIcons: {
+        ...DEFAULT_SETTINGS.mapIcons,
+        ...(saved.mapIcons || {})
+      }
+    };
+  } catch (error) {
+    return structuredClone(DEFAULT_SETTINGS);
+  }
+}
+
+function saveBackWayzSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+}
+
+function toggleSettings() {
+  const panel = document.getElementById('settingsPanel');
+  if (panel.classList.contains('open')) {
+    closeSettings();
+  } else {
+    openSettings();
+  }
+}
+
+function openSettings() {
+  syncSettingsControls();
+  loadVoiceChoices();
+
+  document.getElementById('settingsBackdrop').style.display = 'block';
+  document.getElementById('settingsPanel').classList.add('open');
+  document.getElementById('settingsPanel').setAttribute('aria-hidden', 'false');
+}
+
+function closeSettings() {
+  document.getElementById('settingsBackdrop').style.display = 'none';
+  document.getElementById('settingsPanel').classList.remove('open');
+  document.getElementById('settingsPanel').setAttribute('aria-hidden', 'true');
+}
+
+function syncSettingsControls() {
+  document.getElementById('settingVoiceEnabled').checked = appSettings.voiceEnabled;
+  document.getElementById('settingVoiceRate').value = appSettings.voiceRate;
+  document.getElementById('voiceRateValue').textContent = `${Number(appSettings.voiceRate).toFixed(1)}×`;
+  document.getElementById('settingUnits').value = appSettings.units;
+
+  document.getElementById('iconGas').checked = appSettings.mapIcons.gas;
+  document.getElementById('iconCoffee').checked = appSettings.mapIcons.coffee;
+  document.getElementById('iconFood').checked = appSettings.mapIcons.food;
+  document.getElementById('iconBathrooms').checked = appSettings.mapIcons.bathrooms;
+  document.getElementById('iconPharmacy').checked = appSettings.mapIcons.pharmacy;
+  document.getElementById('iconParking').checked = appSettings.mapIcons.parking;
+}
+
+function readSettingsControls() {
+  appSettings.voiceEnabled = document.getElementById('settingVoiceEnabled').checked;
+  appSettings.voiceName = document.getElementById('settingVoice').value;
+  appSettings.voiceRate = Number(document.getElementById('settingVoiceRate').value);
+  appSettings.units = document.getElementById('settingUnits').value;
+
+  appSettings.mapIcons = {
+    gas: document.getElementById('iconGas').checked,
+    coffee: document.getElementById('iconCoffee').checked,
+    food: document.getElementById('iconFood').checked,
+    bathrooms: document.getElementById('iconBathrooms').checked,
+    pharmacy: document.getElementById('iconPharmacy').checked,
+    parking: document.getElementById('iconParking').checked
+  };
+
+  saveBackWayzSettings();
+}
+
+function loadVoiceChoices() {
+  if (!('speechSynthesis' in window)) return;
+
+  availableVoices = speechSynthesis.getVoices();
+  const select = document.getElementById('settingVoice');
+  const previousValue = appSettings.voiceName;
+
+  select.innerHTML = '';
+
+  if (!availableVoices.length) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'Default device voice';
+    select.appendChild(option);
+    return;
+  }
+
+  availableVoices.forEach(voice => {
+    const option = document.createElement('option');
+    option.value = voice.name;
+    option.textContent = `${voice.name} — ${voice.lang}`;
+    select.appendChild(option);
+  });
+
+  if (availableVoices.some(voice => voice.name === previousValue)) {
+    select.value = previousValue;
+  } else {
+    select.selectedIndex = 0;
+    appSettings.voiceName = select.value;
+    saveBackWayzSettings();
+  }
+}
+
+function getSelectedVoice() {
+  return availableVoices.find(voice => voice.name === appSettings.voiceName) || null;
+}
+
+function speakNavigation(text, force = false) {
+  if (!('speechSynthesis' in window)) return;
+  if (!force && !appSettings.voiceEnabled) return;
+  if (!text) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = getSelectedVoice();
+
+  if (voice) utterance.voice = voice;
+  utterance.rate = appSettings.voiceRate;
+  utterance.pitch = 1;
+
+  speechSynthesis.speak(utterance);
+}
+
+function testNavigationVoice() {
+  readSettingsControls();
+  speakNavigation('BackWayz voice test. Your navigation voice is ready.', true);
+}
+
+function resetBackWayzSettings() {
+  appSettings = structuredClone(DEFAULT_SETTINGS);
+  saveBackWayzSettings();
+  syncSettingsControls();
+  loadVoiceChoices();
+}
+
+function getValhallaUnits() {
+  return appSettings.units === 'kilometers' ? 'kilometers' : 'miles';
+}
+
+function initializeSettingsControls() {
+  const ids = [
+    'settingVoiceEnabled',
+    'settingVoice',
+    'settingVoiceRate',
+    'settingUnits',
+    'iconGas',
+    'iconCoffee',
+    'iconFood',
+    'iconBathrooms',
+    'iconPharmacy',
+    'iconParking'
+  ];
+
+  ids.forEach(id => {
+    const element = document.getElementById(id);
+    element.addEventListener('change', () => {
+      if (id === 'settingVoiceRate') {
+        document.getElementById('voiceRateValue').textContent = `${Number(element.value).toFixed(1)}×`;
+      }
+      readSettingsControls();
+    });
+  });
+
+  document.getElementById('settingVoiceRate').addEventListener('input', event => {
+    document.getElementById('voiceRateValue').textContent = `${Number(event.target.value).toFixed(1)}×`;
+  });
+
+  syncSettingsControls();
+  loadVoiceChoices();
+
+  if ('speechSynthesis' in window) {
+    speechSynthesis.addEventListener('voiceschanged', loadVoiceChoices);
+  }
+}
+
+initializeSettingsControls();
+
 
 async function geocodeAddress(address) {
   const response = await fetch(
@@ -785,6 +1198,17 @@ let costingOptions = {
   use_living_streets: 0.1,
   use_tracks: 0
 };
+
+if (routeMode === 'avoidHighways') {
+  costingOptions = {
+    use_highways: 0,
+    use_tolls: 0.2,
+    use_living_streets: 0.2,
+    use_tracks: 0,
+    exclude_highways: true
+  };
+}
+
 if (routeMode === 'backwayz') {
   costingOptions = {
     use_highways: 0,
@@ -824,9 +1248,9 @@ const valhallaRequest = {
   ],
   costing: costingType,
 costing_options: finalCostingOptions,
-  units: "miles",
+  units: getValhallaUnits(),
 directions_options: {
-  units: "miles"
+  units: getValhallaUnits()
 }
 };
 
@@ -848,8 +1272,9 @@ const routeData = await routeResponse.json();
 
 const route = routeData.trip;
 
-const miles = route.summary.length;
+const routeDistance = route.summary.length;
 const minutes = Math.round(route.summary.time / 60);
+const routeDistanceLabel = appSettings.units === "kilometers" ? "km" : "miles";
 
 const modeNames = {
   fastest: "Fastest Route",
@@ -906,7 +1331,7 @@ if (routeMode !== "fastest") {
       }
     },
 
-    units: "miles",
+    units: getValhallaUnits(),
     
   };
 
@@ -941,7 +1366,7 @@ const routeInfo =
 
 routeInfo.innerHTML =
   `<strong>${modeNames[routeMode]}</strong><br>` +
-  `${miles.toFixed(1)} miles • ${minutes} min` +
+  `${routeDistance.toFixed(1)} ${routeDistanceLabel} • ${minutes} min` +
   comparisonText +
   highwayWarning;
 
@@ -1103,6 +1528,14 @@ function distanceAlongRoute(startIndex, endIndex) {
 }
 
 function formatNavigationDistance(meters) {
+  if (appSettings.units === "kilometers") {
+    if (meters < 1000) {
+      return `${Math.max(50, Math.round(meters / 50) * 50)} m`;
+    }
+
+    return `${(meters / 1000).toFixed(1)} km`;
+  }
+
   const feet = meters * 3.28084;
   const miles = meters / 1609.344;
 
@@ -1126,6 +1559,7 @@ function startNavigation() {
 
 currentNavigationStep = 0;
 currentRouteIndex = 0;
+lastSpokenNavigationStep = -1;
  
   if (navigationWatchId !== null) {
     navigator.geolocation.clearWatch(navigationWatchId);
@@ -1226,6 +1660,11 @@ if (currentStep) {
         ${formatNavigationDistance(metersToTurn)}
       </div>
     `;
+  }
+
+  if (currentNavigationStep !== lastSpokenNavigationStep) {
+    speakNavigation(instructionToShow);
+    lastSpokenNavigationStep = currentNavigationStep;
   }
 
   currentTurnText.innerHTML = `
